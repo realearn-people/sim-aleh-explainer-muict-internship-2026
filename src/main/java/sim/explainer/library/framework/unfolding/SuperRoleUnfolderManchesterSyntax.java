@@ -1,17 +1,17 @@
 package sim.explainer.library.framework.unfolding;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.semanticweb.owlapi.model.OWLObjectProperty;
 import org.semanticweb.owlapi.model.OWLObjectPropertyExpression;
 import org.springframework.stereotype.Component;
+
 import sim.explainer.library.enumeration.OWLConstant;
 import sim.explainer.library.exception.ErrorCode;
 import sim.explainer.library.exception.JSimPiException;
 import sim.explainer.library.framework.OWLServiceContext;
 import sim.explainer.library.util.OWLOntologyUtil;
-import sim.explainer.library.util.ParserUtils;
-
-import java.util.HashSet;
-import java.util.Set;
 
 @Component("superRoleUnfolderManchesterSyntax")
 public class SuperRoleUnfolderManchesterSyntax implements IRoleUnfolder {
@@ -61,6 +61,10 @@ public class SuperRoleUnfolderManchesterSyntax implements IRoleUnfolder {
 
         Set<String> roles = new HashSet<String>();
         if (roleName.equals(OWLConstant.TOP_ROLE.getOwlSyntax())) {
+            return roles;
+        }
+
+        if (roleName.equals(OWLConstant.BOTTOM_ROLE.getOwlSyntax())) {
             return roles;
         }
 
