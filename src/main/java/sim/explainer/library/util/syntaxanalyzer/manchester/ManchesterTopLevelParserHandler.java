@@ -47,9 +47,10 @@ public class ManchesterTopLevelParserHandler extends ParserHandler {
         // If there exist parenthesises, we need to simplify them before extraction
         if (beginParenthesis > -1) {
 
+            String group = StringUtils.substring(compactFormat, beginParenthesis, lastParenthesis + 1);
+
             // If compactFormat contains existential restrictions
-            if (StringUtils.contains(compactFormat, EXISTENTIAL_RESTRICTION_SYMBOL)) {
-                String group = StringUtils.substring(compactFormat, beginParenthesis, lastParenthesis + 1);
+            if (StringUtils.contains(group, EXISTENTIAL_RESTRICTION_SYMBOL)) {
 
                 // Transform to String literals
                 String groupStr = StringUtils.replacePattern(group, "\\(", "\\\\(");
@@ -104,17 +105,49 @@ public class ManchesterTopLevelParserHandler extends ParserHandler {
 
                 }
             }
-            else if (StringUtils.contains(compactFormat, UNIVERSAL_RESTRICTION_SYMBOL)) {
-                String group = StringUtils.substring(compactFormat, beginParenthesis, lastParenthesis + 1);
+            else if (StringUtils.contains(group, UNIVERSAL_RESTRICTION_SYMBOL)) {
                 String groupStr = StringUtils.replacePattern(group, "\\(", "\\\\(");
                 groupStr = StringUtils.replacePattern(groupStr, "\\)", "\\\\)");
                 String patternStr = PATTERN_NAME_ONLY + groupStr;
                 Pattern pattern = Pattern.compile(patternStr);
                 Matcher matcher = pattern.matcher(compactFormat);
+
+                // If compactFormat is already in a form of "role only (concept)"
                 if (matcher.find()) {
                     String role = storeRoleAndNestedUniversalConceptPair(context, matcher.group());
                     String roleForm = ParserUtils.convertToRoleForm(role);
+
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("2b. compactFormat is already in a form of \"role only (concept)\".");
+                    }
+
                     return compactFormat.replaceFirst(patternStr, roleForm);
+                }
+
+                else {
+                    String str = MyStringUtils.removeCharactersFrom(group, 0, group.length() - 2);
+
+                    pattern = Pattern.compile(PATTERN_NAME_ONLY_NAME);
+                    matcher = pattern.matcher(str);
+
+                    if (matcher.find()) {
+                        String role = storeRoleAndNestedUniversalConceptPair(context, str);
+                        String roleForm = ParserUtils.convertToRoleForm(role);
+
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("2c. compactFormat is already in a form of \"(role only concept)\".");
+                        }
+
+                        return compactFormat.replaceFirst(groupStr, roleForm);
+                    }
+
+                    else {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("2d. compactFormat contains nested parenthesises inside \"only\".");
+                        }
+
+                        return MyStringUtils.removeCharactersFrom(compactFormat, beginParenthesis, lastParenthesis - 1);
+                    }
                 }
             } 
 
